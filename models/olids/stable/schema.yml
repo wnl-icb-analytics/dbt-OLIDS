@@ -62,7 +62,9 @@ models:
           - not_null
       - name: clinical_system
   - name: stable_location
-    description: Stable location table.
+    description: >-
+      Location reference table. One row per location id. EMIS rows only while the
+      pipeline is NCL-scoped; lds_source_dataset identifies the supplier.
     columns:
       - name: id
         tests:
@@ -245,7 +247,10 @@ models:
           the practice itself, such as new-patient intake checks dated just before registration
           or entries on records re-registered at the same practice.
   - name: stable_organisation
-    description: Stable organisation table.
+    description: >-
+      Organisation reference table. One row per organisation id; an ODS code can have
+      several rows. EMIS rows only while the pipeline is NCL-scoped; lds_source_dataset
+      identifies the supplier.
     columns:
       - name: id
         tests:

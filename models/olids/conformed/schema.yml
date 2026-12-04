@@ -159,12 +159,12 @@ models:
       - name: episode_status_source_concept_id
       - name: clinical_system
   - name: conformed_location
-    description: 'Unfiltered Location reference view.
+    description: >-
+      Location reference view. One row per location id.
 
 
-      No filters applied - reference data used as-is.
-
-      Direct passthrough from source table with explicit column selection for interface consistency.'
+      EMIS rows only (lds_source_dataset = PRIMARY CARE EMIS) while the pipeline is
+      NCL-scoped; TPP locations belong to non-NCL organisations.
     columns:
       - name: id
   - name: conformed_medication_order
@@ -291,12 +291,14 @@ models:
       - name: allergy_medication_name
         description: Supplied medication name on an allergy record. This records allergy evidence; the feed does not populate clinical or verification status.
   - name: conformed_organisation
-    description: 'Unfiltered Organisation reference view.
+    description: >-
+      Organisation reference view. One row per organisation id; an ODS code can have
+      several rows.
 
 
-      No filters applied - reference data used as-is.
-
-      Direct passthrough from source table with explicit column selection for interface consistency.'
+      EMIS rows only (lds_source_dataset = PRIMARY CARE EMIS) while the pipeline is
+      NCL-scoped. TPP adds a second row per ODS code with a different id and no type or
+      parent, which would displace the EMIS row in latest-row-per-code lookups.
     columns:
       - name: id
   - name: conformed_patient
