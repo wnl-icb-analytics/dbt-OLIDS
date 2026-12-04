@@ -449,8 +449,10 @@ models:
       clinical_system fall back to the patient record.
 
 
-      TPP-sourced feed rows are excluded while the pipeline is NCL-scoped (~105k NCL
-      persons resolve only to a TPP record with an NWL practice and postcode).
+      TPP-sourced feed rows (~105k NCL persons since the TPP release): identity and
+      vital-status fields are kept (99.5%+ agree with PDS); registration, address and
+      PDS service fields are NULL while the pipeline is NCL-scoped, as they mostly point
+      at NWL practices. Gender falls back to the patient record.
 
 
       Identifiers: id is the indexed person id; person_uuid holds the source UUID.'
