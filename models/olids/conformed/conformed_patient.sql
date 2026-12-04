@@ -27,6 +27,9 @@ sentinel_numbers AS (
     HAVING COUNT(*) >= 100
 ),
 
+-- All suppliers deliberately: TPP-sourced person rows carry the PDS trace for
+-- ~105k NCL persons, and only the trace outcome is used here (nothing is
+-- published). Dropping them would untrace those persons and churn sk ownership.
 pds AS (
     SELECT
         src.id,
