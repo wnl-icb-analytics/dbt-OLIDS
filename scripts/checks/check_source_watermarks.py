@@ -22,8 +22,11 @@ STATE_SCHEMA = 'AUDIT'
 STATE_TABLE = 'PIPELINE_STATE'
 LONDON = ZoneInfo('Europe/London')
 
-# These source tables publish one lds_transform_datetime for the whole snapshot.
+# These source tables publish one lds_transform_datetime per supplier snapshot.
 # Reading one row avoids a full scan solely to recover that batch watermark.
+# Only the EMIS batch drives the NCL pipeline; TPP loads at a different time and
+# landing holds EMIS rows only for practice-filtered tables.
+WATERMARK_SOURCE_DATASET = 'PRIMARY CARE EMIS'
 SNAPSHOT_TABLES = (
     'ALLERGY_INTOLERANCE',
     'APPOINTMENT',
@@ -83,7 +86,9 @@ def fetch_watermarks(conn, database, schema, tables, existing=None):
                 quote_identifier(part) for part in (database, schema, table)
             )
             cur.execute(
-                f'SELECT lds_transform_datetime FROM {relation} LIMIT 1'
+                f'SELECT lds_transform_datetime FROM {relation} '
+                'WHERE lds_source_dataset = %s LIMIT 1',
+                (WATERMARK_SOURCE_DATASET,),
             )
             row = cur.fetchone()
             watermarks[table] = row[0] if row else None
