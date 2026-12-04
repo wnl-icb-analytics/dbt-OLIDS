@@ -11,6 +11,9 @@ Driven from the patient-person bridge, not the source PERSON feed: the feed is
 missing ~830k persons that appear on PATIENT rows. Every bridged person gets a
 row; the feed record supplies pseudonymised attributes when present, otherwise
 they are NULL (gender and clinical_system fall back to the patient record).
+TPP-sourced person records are excluded while the pipeline is NCL-scoped: since
+the TPP release, ~105k NCL persons resolve only to a TPP record carrying an NWL
+practice and postcode. Those persons get NULL feed attributes.
 */
 
 WITH person_spine AS (
@@ -71,7 +74,11 @@ SELECT
     COALESCE(src.gender, gf.gender) AS gender
 FROM person_spine AS spine
 LEFT JOIN {{ ref('landing_person') }} AS src
-    ON spine.person_uuid = src.id
+    ON
+        spine.person_uuid = src.id
+        AND src.lds_source_dataset IN (
+            'PRIMARY CARE EMIS', 'Personal Demographics Service (PDS)'
+        )
 LEFT JOIN gender_fallback AS gf
     ON spine.person_uuid = gf.person_uuid
 -- identity resolution can map several source person records to one person_id;

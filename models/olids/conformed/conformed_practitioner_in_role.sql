@@ -9,6 +9,8 @@ Conformed PRACTITIONER_IN_ROLE view.
 Restricts to NCL practices. The feed no longer carries
 publisher_organisation_code, so it is derived via publisher_organisation_id
 to keep the published interface unchanged.
+EMIS only: TPP publishes some roles under its own organisation rows for NCL
+practice codes, which would otherwise pass the practice filter.
 */
 
 SELECT
@@ -27,7 +29,8 @@ SELECT
     src.source_extraction_date,
     src.lds_transform_datetime
 FROM {{ ref('landing_practitioner_in_role') }} AS src
-INNER JOIN {{ ref('landing_organisation') }} AS pub
+INNER JOIN {{ ref('conformed_organisation') }} AS pub
     ON src.publisher_organisation_id = pub.id
 INNER JOIN {{ ref('int_ncl_practices') }} AS ncl_practices
     ON pub.organisation_code = ncl_practices.practice_code
+WHERE src.lds_source_dataset = 'PRIMARY CARE EMIS'

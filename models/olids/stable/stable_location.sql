@@ -28,5 +28,6 @@ SELECT
     is_obsolete,
     lds_is_deleted,
     source_extraction_date,
+    lds_source_dataset,
     lds_transform_datetime
 FROM {{ ref('conformed_location') }}
