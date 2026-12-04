@@ -26,7 +26,7 @@ SELECT
     src.source_extraction_date,
     src.lds_transform_datetime
 FROM {{ ref('landing_practitioner') }} AS src
-LEFT JOIN {{ ref('landing_organisation') }} AS pub
+LEFT JOIN {{ ref('conformed_organisation') }} AS pub
     ON src.publisher_organisation_id = pub.id
 WHERE src.id IN (
     SELECT DISTINCT practitioner_id
