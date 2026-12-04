@@ -14,8 +14,9 @@ they are NULL (gender and clinical_system fall back to the patient record).
 TPP-sourced person records: since the TPP release, ~105k NCL persons resolve
 only to a TPP record that replaced their PDS row. Its identity and vital-status
 fields agree with PDS for 99.5%+ and are kept. Registration, address and PDS
-service fields agree for 16-69% (mostly NWL practices) and are NULLed while the
-pipeline is NCL-scoped; gender falls back to the patient record.
+service fields are NULLed while the pipeline is NCL-scoped: practice and postcode
+mostly carry NWL values, the rest are empty on TPP rows. Gender falls back to the
+patient record.
 */
 
 WITH feed AS (
