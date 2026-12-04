@@ -449,6 +449,10 @@ models:
       clinical_system fall back to the patient record.
 
 
+      TPP-sourced feed rows are excluded while the pipeline is NCL-scoped (~105k NCL
+      persons resolve only to a TPP record with an NWL practice and postcode).
+
+
       Identifiers: id is the indexed person id; person_uuid holds the source UUID.'
     columns:
       - name: id
