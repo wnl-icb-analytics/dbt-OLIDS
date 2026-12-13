@@ -127,6 +127,11 @@ jobs:
         if: steps.watermark.outputs.should_run == 'true'
         run: python scripts/checks/check_source_watermarks.py --verify --record-success
 
+      - name: Record landing fingerprints
+        if: steps.verify.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/checks/record_landing_fingerprints.py
+
       - name: Record failed audit attempt
         if: ${{ !cancelled() && failure() && steps.watermark.outputs.should_run == 'true' && steps.build.outcome != 'skipped' }}
         env:
