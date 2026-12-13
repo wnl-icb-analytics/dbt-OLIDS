@@ -28,6 +28,10 @@ workflow verifies that every stable object has one DPM-owned data-lake view.
 It then reconciles inherited object comments without replacing unchanged views.
 The watermark is recorded only after publication and verification succeed.
 
+After verification, the workflow records [landing fingerprints](../../scripts/checks/README.md#landing-fingerprints)
+for comparison across deliveries. Failure warns without changing the build
+outcome. Skipped and failed builds do not record fingerprints.
+
 Missing declared source tables and column differences fail the workflow before
 dbt. Undeclared upstream tables warn and open one GitHub issue per table, on both
 scheduled and manual runs. Existing open issues prevent repeat notifications.

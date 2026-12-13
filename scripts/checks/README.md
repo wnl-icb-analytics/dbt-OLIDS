@@ -77,3 +77,30 @@ appends each non-cancelled run that reaches dbt to:
 Failed dbt tests are retained with a failed outcome because their models may
 already have built. `AUDIT.PIPELINE_STATE` advances only after the build, data
 lake publication and landing verification pass.
+
+## Landing fingerprints
+
+After verification, `record_landing_fingerprints.py` records one row in
+`AUDIT.LANDING_FINGERPRINT_HISTORY` per successful attempt, landing table,
+supplier dataset, publishing practice and source extraction timestamp.
+It covers all 22 tables in `SNAPSHOT_TABLES`. Each run scans the current landing
+tables once. Use the query tag `dbt_olids_landing_fingerprints` to track cost.
+
+- `row_count` includes deleted rows. `deleted_rows` counts rows flagged as deleted.
+- `id_hash` covers all IDs, including duplicates. `content_hash` covers every
+  landing column except `lds_transform_datetime`, which changes with delivery.
+  The first and last transform timestamps are recorded separately.
+- Missing practice codes and extraction timestamps stay null. Five tables
+  lack a publisher code and `PATIENT_PERSON` has no extraction timestamp.
+
+Join to `AUDIT.PIPELINE_RUN_HISTORY` on `pipeline_name`, `run_id` and `run_attempt`
+for the commit and build time. Compare two captured attempts with a full outer
+join on the table and the three grouping fields, using null-safe equality.
+Check for new and missing groups as well as changed hashes. Column additions,
+removals or reordering can change the content hash. Matching hashes cannot
+prove equality or detect changes to downstream mappings.
+
+The capture replaces only the same attempt in one transaction. A failure
+leaves a gap and warns in Actions. It does not change the watermark, daily
+selection or monthly full refresh. Keep hashes and small groups in Snowflake.
+Report only high-level totals outside the warehouse.
