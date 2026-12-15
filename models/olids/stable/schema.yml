@@ -275,6 +275,16 @@ models:
         description: PDS trace outcome for the row (confirmed, contradicted, untraced incl. sentinel trace failures, no_person_row).
       - name: sk_linkage_status
         description: Ownership of the submitted sk (sole, pds_owner, contested, ambiguous_owner, no_owner).
+      - name: is_nhs_number_populated
+        description: Whether the source recorded an NHS number.
+      - name: is_nhs_number_valid_format
+        description: Whether the NHS number passed the upstream format check.
+      - name: is_nhs_number_checksum_valid
+        description: Whether the NHS number passed the upstream checksum check.
+      - name: is_nhs_number_legacy_format
+        description: Whether the source identified a legacy NHS number format.
+      - name: is_nhs_number_likely_test
+        description: Whether the source flagged the NHS number as a likely test number. This flag does not exclude patients.
       - name: clinical_system
         description: 'Clinical system that recorded the row, cascaded from the patient record (EMIS or SystmOne).'
   - name: stable_patient_address

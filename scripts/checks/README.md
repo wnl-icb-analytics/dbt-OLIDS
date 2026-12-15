@@ -58,12 +58,12 @@ source venv/Scripts/activate && python scripts/checks/compare_sources_to_informa
 
 Compares the `olids_pseudo` source in `models/sources.yml` against live
 `INFORMATION_SCHEMA`. Run it after upstream releases to spot contract drift, and
-regenerate `sources.yml` when needed. Missing declared tables and column differences
-exit `1`. Undeclared live tables warn without blocking the build.
+regenerate `sources.yml` when needed. Missing tables, missing columns and changed
+data types exit `1`. New tables and columns warn without blocking the build.
 
-The scheduled workflow opens one GitHub issue per undeclared table. It reuses an
-open issue without repeat comments. Issues stay open for review, even if the table
-later disappears. `--report-json <path>` writes the table list for issue reporting.
+The workflow opens one GitHub issue per new table or new column on a declared
+table. It reuses open issues without repeat comments. Issues stay open for review
+even if the addition disappears. `--report-json <path>` lists these additions.
 
 ## Audit history
 

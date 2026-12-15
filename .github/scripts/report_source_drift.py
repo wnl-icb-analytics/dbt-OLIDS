@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open one issue per undeclared source table without repeat notifications."""
+"""Open one issue per new source table or column."""
 
 import json
 import os
@@ -19,15 +19,20 @@ def gh(*args):
     return result.stdout.strip()
 
 
-def report_tables(report, run_url):
-    """Create an issue unless that table already has an open issue."""
-    tables = report['undeclared_tables']
-    if not tables:
+def report_additions(report, run_url):
+    """Keep existing issue titles stable to avoid repeat notifications."""
+    additions = [('table', table) for table in report['undeclared_tables']]
+    additions.extend(
+        ('column', f'{table}.{column}')
+        for table, columns in report['undeclared_columns'].items()
+        for column in columns
+    )
+    if not additions:
         return
 
     gh(
         'label', 'create', LABEL, '--color', 'FBCA04',
-        '--description', 'Upstream source tables absent from the dbt contract',
+        '--description', 'Upstream tables or columns absent from the dbt contract',
         '--force',
     )
     raw = gh(
@@ -35,29 +40,28 @@ def report_tables(report, run_url):
         '--json', 'title', '--limit', '1000',
     )
     open_titles = {issue['title'] for issue in json.loads(raw or '[]')}
-    for table in tables:
-        title = f"[dbt-olids] Undeclared source table: {report['source']}.{table}"
+    for kind, name in additions:
+        title = f"[dbt-olids] Undeclared source {kind}: {report['source']}.{name}"
         if title in open_titles:
             print(f'Existing open issue: {title}')
             continue
-        relation = f"{report['database']}.{report['schema']}.{table}"
+        relation = f"{report['database']}.{report['schema']}.{name}"
         body = (
             f'`{relation}` exists upstream but is not declared under '
             f"`{report['source']}` in `models/sources.yml`.\n\n"
             f'Detected in [this workflow run]({run_url}). '
-            'The undeclared table does not block the build.\n\n'
-            'Check whether to add the table to the source contract or leave it '
-            'undeclared, for example during an upstream retirement. '
-            'Keep this issue open while the table remains undeclared '
-            'to avoid repeat issues.'
+            f'The undeclared {kind} does not block the build.\n\n'
+            f'Check whether to add the {kind} to the source contract. '
+            'Keep this issue open while it remains undeclared to avoid repeat issues.'
         )
-        gh('issue', 'create', '--title', title, '--body', body, '--label', LABEL)
+        gh('issue', 'create', '--title', title, '--body', body,
+           '--label', LABEL, '--label', 'dbt-alert')
         open_titles.add(title)
 
 
 def main():
     report = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
-    report_tables(report, os.environ['RUN_URL'])
+    report_additions(report, os.environ['RUN_URL'])
 
 
 if __name__ == '__main__':
