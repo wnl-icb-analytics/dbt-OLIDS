@@ -70,7 +70,7 @@ def main():
     else:
         gh(
             'issue', 'create', '--title', TITLE, '--body', body,
-            '--label', label
+            '--label', label, '--label', 'dbt-alert'
         )
 
 

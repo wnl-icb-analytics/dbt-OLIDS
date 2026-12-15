@@ -32,10 +32,12 @@ After verification, the workflow records [landing fingerprints](../../scripts/ch
 for comparison across deliveries. Failure warns without changing the build
 outcome. Skipped and failed builds do not record fingerprints.
 
-Missing declared source tables and column differences fail the workflow before
-dbt. Undeclared upstream tables warn and open one GitHub issue per table, on both
-scheduled and manual runs. Existing open issues prevent repeat notifications.
+Missing declared tables or columns and changed data types stop the workflow
+before dbt. New tables and columns warn and open one GitHub issue per addition
+on scheduled and manual runs. Existing open issues prevent repeat notifications.
 Issue reporting failures do not block dbt.
 
 Scheduled build failures (`scheduled: true`) create or update one separate
 GitHub issue. The next successful scheduled run closes that failure issue.
+Both reporters apply `dbt-alert` for Teams subscriptions alongside the
+specific `source-schema-drift` or `dbt-scheduled-run-failure` label.

@@ -2,8 +2,8 @@
 """Compare the olids_pseudo dbt source contract with live Snowflake.
 
 Parses models/sources.yml, queries INFORMATION_SCHEMA for the same database/schema,
-and reports tables and columns that drift. Undeclared tables warn; missing tables
-and column differences exit 1. Run after upstream releases to spot contract drift.
+and reports tables and columns that drift. Additions warn. Missing tables,
+missing columns and type changes exit 1.
 
 Usage:
     python scripts/checks/compare_sources_to_information_schema.py
@@ -69,7 +69,7 @@ def fetch_live(conn, database, schema):
 def main():
     parser = argparse.ArgumentParser(description='Compare sources.yml to live Snowflake schema')
     parser.add_argument('--verbose', action='store_true', help='Also list matching tables')
-    parser.add_argument('--report-json', type=Path, help='Write undeclared tables for issue reporting')
+    parser.add_argument('--report-json', type=Path, help='Write source additions for issue reporting')
     args = parser.parse_args()
 
     database, schema, spec = parse_sources()
@@ -97,18 +97,7 @@ def main():
         for t in only_live_tables:
             print(f'  - {t}')
 
-    if args.report_json:
-        args.report_json.parent.mkdir(parents=True, exist_ok=True)
-        args.report_json.write_text(
-            json.dumps({
-                'source': SOURCE_NAME,
-                'database': database,
-                'schema': schema,
-                'undeclared_tables': only_live_tables,
-            }, indent=2) + '\n',
-            encoding='utf-8',
-        )
-
+    new_columns = {}
     for t in shared:
         s_cols, l_cols = spec[t], live[t]
         only_spec = sorted(set(s_cols) - set(l_cols))
@@ -123,17 +112,32 @@ def main():
             if args.verbose:
                 print(f'\n{t}: OK ({len(s_cols)} columns)')
             continue
-        diffs += len(only_spec) + len(only_live) + len(mismatches)
+        diffs += len(only_spec) + len(mismatches)
         print(f'\n{t}:')
         for c in only_spec:
             print(f'  - column only in sources.yml: {c}')
-        for c in only_live:
-            print(f'  - column only live: {c}')
+        if only_live:
+            new_columns[t] = only_live
+            print(f'  WARNING: Undeclared columns: {", ".join(only_live)}')
         for c, sd, ld in mismatches:
             print(f'  - data_type mismatch: {c} sources.yml={sd} live={ld}')
 
+    if args.report_json:
+        args.report_json.parent.mkdir(parents=True, exist_ok=True)
+        args.report_json.write_text(
+            json.dumps({
+                'source': SOURCE_NAME,
+                'database': database,
+                'schema': schema,
+                'undeclared_tables': only_live_tables,
+                'undeclared_columns': new_columns,
+            }, indent=2) + '\n',
+            encoding='utf-8',
+        )
+
     print(f'\nSummary: {len(only_spec_tables)} spec-only table(s), '
           f'{len(only_live_tables)} live-only table(s), '
+          f'{sum(map(len, new_columns.values()))} live-only column(s), '
           f'{len(shared)} shared table(s), {diffs} blocking difference(s).')
     return 1 if diffs else 0
 
